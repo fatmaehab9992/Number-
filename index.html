@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة الألوان</title>
+<style>
+body{background:#f0f7ff;font-family:sans-serif;text-align:center;padding:30px}
+.score{color:#6c5ce7;font-size:20px;font-weight:bold}
+.question-card{background:#fff;border-radius:20px;padding:20px;margin-top:20px}
+#question-icon{font-size:70px}
+.answer-btn{background:#6c5ce7;color:#fff;padding:10px 20px;border:none;border-radius:20px;margin:5px;cursor:pointer}
+.flying-star{position:fixed;top:50%;left:50%;animation:fly 1s forwards}
+@keyframes fly{to{transform:translateY(-150px);opacity:0}}
+</style>
+</head>
+<body>
+
+<h2>لعبة الألوان</h2>
+<div class="score">النتيجة: <span id="score">0</span></div>
+<div id="countdown"></div>
+
+<div class="question-card">
+<div id="question-icon"></div>
+<p id="question-text"></p>
+<div id="answers"></div>
+</div>
+
+<div id="message"></div>
+
+<script>
+let score=0,currentQuestion=0;
+
+const questions=[
+{icon:"🟥",correct:"أحمر",options:["أحمر","أزرق","أخضر"]},
+{icon:"🟦",correct:"أزرق",options:["أصفر","أزرق","موف"]},
+{icon:"🟩",correct:"أخضر",options:["أخضر","أحمر","برتقالي"]},
+{icon:"🟨",correct:"أصفر",options:["أصفر","أزرق","أخضر"]}
+];
+
+function loadQuestion(){
+const q=questions[currentQuestion];
+document.getElementById("question-icon").textContent=q.icon;
+document.getElementById("question-text").textContent="ما هو هذا اللون؟";
+const answers=document.getElementById("answers");
+answers.innerHTML="";
+q.options.forEach(o=>{
+let btn=document.createElement("button");
+btn.textContent=o;
+btn.className="answer-btn";
+btn.onclick=()=>checkAnswer(o);
+answers.appendChild(btn);
+});
+}
+
+function checkAnswer(ans){
+const q=questions[currentQuestion];
+const msg=document.getElementById("message");
+
+if(ans===q.correct){
+score++;
+document.getElementById("score").textContent=score;
+msg.textContent="صحيح";
+showStar();
+}else{
+msg.textContent="خطأ";
+}
+
+currentQuestion++;
+
+if(currentQuestion<questions.length){
+setTimeout(()=>{msg.textContent="";loadQuestion();},1000);
+}else{
+msg.textContent="انتهت اللعبة: "+score;
+document.getElementById("answers").innerHTML="";
+}
+}
+
+function showStar(){
+let s=document.createElement("div");
+s.innerHTML="⭐";
+s.className="flying-star";
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),1000);
+}
+
+function startCountdown(){
+let c=3;
+let el=document.getElementById("countdown");
+let t=setInterval(()=>{
+el.textContent=c;
+if(c===0){clearInterval(t);el.textContent="";loadQuestion();}
+c--;
+},1000);
+}
+
+document.addEventListener("DOMContentLoaded",startCountdown);
+</script>
+
+</body>
+</html>
